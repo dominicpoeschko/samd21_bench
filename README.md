@@ -607,7 +607,7 @@ Built, not run - no D21 on a probe (plans/refactor_analysis/sam_board_runs.md, s
 ## clock_fallback
 
 **What it shows.** `Kvasir::Clocks::Sam::Tree` of kind `Source::xoscFdpllElseDfll` (chip_atsamd21 `ClockTree.hpp`),
-the crystal tree suntrace_pro runs, on a board that has no 8 MHz crystal (`src/clock_fallback_main.cpp`):
+the crystal tree with a fallback, on a board that has no 8 MHz crystal (`src/clock_fallback_main.cpp`):
 - **the start in coreClockInit**: XOSC (crystal, STARTUP 15) and the FDPLL96M (DIV 3, LDR 47: 1 MHz x 48), each wait
   bounded at 1 000 000 polls with `OnTimeout::Report` whatever the image's wait policy; on a timeout XOSC and FDPLL are
   turned off again and generator 0 goes to the DFLL48M in open loop (45..49 MHz, DS40001882 Table 37-52). The boot
@@ -896,3 +896,7 @@ gcc:   error: static assertion failed: flash wait states: no count for 49000000 
 
 The other messages (a hand-written RWS too low, an FDPLL reference or DCO out of range, no FDPLL setting) are pinned
 by chip_atsam_common's `clock_solver` test and its `must_fail_*` ctests. No image is built with the define.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

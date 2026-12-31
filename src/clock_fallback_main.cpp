@@ -25,7 +25,7 @@
 
 using namespace std::chrono_literals;
 
-// The clock tree of this main only (HW::ClockSettings stays for the other mains): the crystal tree suntrace_pro runs,
+// The clock tree of this main only (HW::ClockSettings stays for the other mains): the crystal tree with a fallback,
 // on a board that has no crystal
 struct FallbackClockSettings {
     using Tree = Kvasir::Clocks::Sam::Tree<{.cpu  = HW::clockSpeedValue,
