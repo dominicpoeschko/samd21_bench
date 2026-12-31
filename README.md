@@ -19,6 +19,7 @@ USB backend (`chip_atsam_common/usb/Backend.hpp`) under kvasir_devices' USB devi
 | `wdt` | `Kvasir::Watchdog` ungated and gated under `Health::Supervisor`, `Chip::reboot()`, `Chip::debuggerPresent()`, `Watchdog::trigger()`: a tour of resets, each checked by the next boot's reset cause |
 | `pins` | the SAM pin actions on the generated PORT registers (one store per set/clear/toggle, two pins of a port in one), pin ownership in the Startup list and one level per pin and list; `-DSAMD21_BENCH_PIN_FAIL=1` and `=2` must not build |
 | `register_forms` | `Register::fromReset` (the EIC lines' CONFIGn/EVCTRL: one store, the unnamed bits at reset - against a plain read-modify-write) and `Kvasir::Memory::loadPlain` (the serial number's words); `-DSAMD21_BENCH_FROM_RESET_FAIL=1` must not build |
+| `tone` | `Kvasir::Tcc::Tone` on TCC0 WO[7] (PA21): frequency and duty measured on the pin itself, changed while sounding, off and the safe-state PORT writes |
 | `usb_tty` | a CDC-ACM echo: the same USB device the RP2040 / RP2350 firmwares run, on the SAM controller (VID:PID 1209:0001, pid.codes' test pair) |
 
 ```
@@ -70,6 +71,7 @@ dominic's go-ahead:**
     (section below).
 13. `clock_fallback_sanitize`: the clock tree's crystal kind with its DFLL48M fallback, on this board without a
     crystal (section below).
+14. `tone_sanitize`: the TCC tone output on PA21 (section below).
 
 A board with a UF2 bootloader: flashing over SWD at address 0 overwrites the bootloader. That is
 fine for a bench board with a probe on it; keeping it would take a linker origin of 0x2000.
@@ -847,6 +849,34 @@ REGFORMS|CHECK|Kvasir::serialNumber(): the four words in memory byte order|ok
 REGFORMS|CHECK|Kvasir::serialNumberString(): 32 upper-case hex digits, the bytes' order|ok
 REGFORMS|CHECK|serial number neither all zeros nor all ones|ok
 REGFORMS|DONE|ok=11|fail=0
+```
+
+## tone
+
+**What it shows.** `Kvasir::Tcc::Tone` (chip_atsam_common `TccTone.hpp`), a square wave for a passive buzzer, on TCC0
+waveform output 7 (PA21, peripheral function F, compare channel CC3), GCLK_TCC0_TCC1 at 48 MHz. No wiring: the pin's
+input buffer reads what the pad drives, so the image measures its own tone (rising edges and the share of high samples
+over 100 ms): silent from the start; 4 kHz at 50 %; changed while it sounds (the buffer registers) to 1 kHz at 10 %,
+200 Hz, above the range (plays 10 kHz at 50 %), 1000 changes back to back; off; a duty of 0; `safeActions` (PORT
+writes only) silencing the pin with the TCC still counting, and the next `on()` taking the pin back. Then a 100 ms
+beep every second, to be heard with a passive buzzer on PA21.
+
+**Expected log** (not run; the figures within 2 % + 20 Hz and 3 percentage points):
+
+```
+samd21_bench tone on generic ATSAMD21G18A
+TONE|CHECK|silent from the start|0 Hz|0 %|ok
+TONE|CHECK|4 kHz at 50 %|4000 Hz|50 %|ok
+TONE|CHECK|changed while sounding|1000 Hz|10 %|ok
+TONE|CHECK|the lowest tone|200 Hz|25 %|ok
+TONE|CHECK|above the range: clamped|10000 Hz|50 %|ok
+TONE|CHECK|after 1000 changes back to back|2000 Hz|30 %|ok
+TONE|CHECK|off|0 Hz|0 %|ok
+TONE|CHECK|on again|4000 Hz|50 %|ok
+TONE|CHECK|a duty of 0|0 Hz|0 %|ok
+TONE|CHECK|safeActions, the TCC still counting|0 Hz|0 %|ok
+TONE|CHECK|on after safeActions|3000 Hz|40 %|ok
+TONE|DONE|ok=11|fail=0
 ```
 
 ## The SAM clock messages (compile time)

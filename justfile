@@ -56,7 +56,7 @@ probe := ""
 
 # What `just` lists. build-all does not read it: it builds CMakeLists.txt's all_<variant> umbrellas, which every main
 # joins by itself, so a main missing here is still built.
-mains := "blinky usb_tty nvm crc image cancel hal usart write_only gates eic quadrature clean_start nvm_errors identity calibration dfll_closed_loop clock_tree_open_loop clock_tree_usb_recovery clock_fallback dma_handoff wdt pins register_forms"
+mains := "blinky usb_tty nvm crc image cancel hal usart write_only gates eic quadrature clean_start nvm_errors identity calibration dfll_closed_loop clock_tree_open_loop clock_tree_usb_recovery clock_fallback dma_handoff wdt pins register_forms tone"
 variants := "debug release release_log sanitize"
 umbrellas := "all_" + replace(variants, " ", " all_")
 default_variant := "release_log"

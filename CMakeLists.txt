@@ -271,6 +271,19 @@ kvasir_executable_variants(
     OPTIMIZATION
     size)
 
+# tone: Kvasir::Tcc::Tone (TccTone.hpp) on TCC0 WO[7] = PA21, measured by the image itself on the pin's input buffer (no
+# wiring). Links kvasir::devices for mp-units.
+kvasir_executable_variants(
+    tone
+    SOURCES
+    src/tone_main.cpp
+    MIN_STACK_SIZE
+    4k
+    OPTIMIZATION
+    size
+    LIBRARIES
+    kvasir::devices)
+
 # Every main above, taken from the images this file made (no list to forget one in): its umbrella target (`cmake --build
 # build --target usb_tty`) and the per-variant umbrellas all_<variant> that `just build-all` builds.
 string(JOIN "|" _variant_alternatives ${KVASIR_VARIANTS})
